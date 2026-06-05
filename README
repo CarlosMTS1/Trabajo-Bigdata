@@ -1,0 +1,13 @@
+1. Registrar datos
+Ejecuta el script de logging. Usa el modo mock para pruebas sin hardware conectado:
+py owon_ag051_random_logger.py --transport mock
+
+Este ejecuta con hardware conectado a usb:
+py owon_ag051_random_logger.py --transport usb
+
+2. Iniciar la página web
+Lanza el servidor web para visualizar los datos registrados:
+-> py server.py
+
+Luego abre tu navegador en http://localhost:8080/adquisicion_datos.html
+Para comprobar los datos almacenados: http://localhost:8080/data

@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAIDTEAM - Sistema de Adquisición de Datos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --accent: #00e5a0;
+      --accent2: #00aaff;
+      --warn: #f0a500;
+      --danger: #ff4d4d;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --low: #00e5a0;
+      --mid: #f0a500;
+      --high: #ff4d4d;
+      --mono: 'Share Tech Mono', monospace;
+      --sans: 'Barlow', sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      padding: 0 0 60px;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    header h1 {
+      font-family: var(--mono);
+      font-size: 1.1rem;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    header span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-left: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .live-badge {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: blink 1.2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.2
+      }
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 0;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 22px;
+    }
+
+    /* PANEL */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .panel-header h2 {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .panel-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent2);
+    }
+
+    .panel-body {
+      padding: 20px 18px;
+    }
+
+    /* FORM */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent2);
+    }
+
+    select option {
+      background: var(--panel);
+    }
+
+    /* VOLT BAR */
+    .volt-bar-bg {
+      height: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .volt-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: var(--low);
+      transition: width 0.3s, background 0.3s;
+    }
+
+    .volt-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* STATE PREVIEW */
+    .state-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 13px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+    }
+
+    .state-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .state-label {
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    /* OSCILLOSCOPE */
+    .oscillo-wrap {
+      background: #080c10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .oscillo-label {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .oscillo-label span {
+      color: var(--accent);
+    }
+
+    canvas#oscillo {
+      width: 100%;
+      height: 100px;
+      display: block;
+      border-radius: 4px;
+    }
+
+    /* REGISTER BUTTON */
+    .btn-register {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #0d1117;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      text-transform: uppercase;
+    }
+
+    .btn-register:hover {
+      opacity: 0.88;
+    }
+
+    .btn-register:active {
+      transform: scale(0.98);
+    }
+
+    /* RIGHT COL */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* STATS */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* WEATHER STRIP */
+    .weather-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .weather-card {
+      background: var(--panel);
+      border: 1px solid #00aaff44;
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .weather-icon { font-size: 1.6rem; }
+    .weather-info .wc-label {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .weather-info .wc-value {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent2);
+    }
+    .weather-info .wc-sub {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    /* TEMP CHART */
+    canvas#chartTemp { width: 100%; height: 80px; display: block; }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .sc-label {
+      font-family: var(--mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    .sc-value {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sc-value.c-low {
+      color: var(--low);
+    }
+
+    .sc-value.c-mid {
+      color: var(--mid);
+    }
+
+    .sc-value.c-high {
+      color: var(--high);
+    }
+
+    /* CHART PANEL */
+    .chart-wrap {
+      background: #080c10;
+      padding: 14px 16px 10px;
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    canvas#chartVolt {
+      width: 100%;
+      height: 110px;
+      display: block;
+    }
+
+    /* TABLE */
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .table-wrapper::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .table-wrapper::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .table-wrapper::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 99px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+
+    thead tr {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th {
+      padding: 9px 13px;
+      text-align: left;
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    tbody tr.new-row {
+      animation: rowIn 0.35s ease;
+    }
+
+    @keyframes rowIn {
+      from {
+        background: rgba(0, 229, 160, 0.08);
+      }
+
+      to {
+        background: transparent;
+      }
+    }
+
+    td {
+      padding: 9px 13px;
+      color: var(--text);
+    }
+
+    td.td-time {
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 36px 0;
+      letter-spacing: 0.08em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge-low {
+      background: rgba(0, 229, 160, 0.12);
+      color: var(--low);
+      border: 1px solid rgba(0, 229, 160, 0.25);
+    }
+
+    .badge-mid {
+      background: rgba(240, 165, 0, 0.12);
+      color: var(--mid);
+      border: 1px solid rgba(240, 165, 0, 0.25);
+    }
+
+    .badge-high {
+      background: rgba(255, 77, 77, 0.12);
+      color: var(--high);
+      border: 1px solid rgba(255, 77, 77, 0.25);
+    }
+
+    /* EXPORT BAR */
+    .export-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .row-count {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .btn-export {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      background: transparent;
+      border: 1px solid var(--accent2);
+      color: var(--accent2);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      border-radius: 7px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-export:hover {
+      background: var(--accent2);
+      color: #0d1117;
+    }
+
+    .btn-clear {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.1em;
+      border-radius: 7px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-clear:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="header-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0d1117" stroke-width="2.5" stroke-linecap="round"
+        stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+      </svg>
+    </div>
+    <div>
+      <h1>CAIDTEAM <span>/ Sistema de Adquisición de Datos</span></h1>
+    </div>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      EN LÍNEA
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: FORM + OSCILLOSCOPE -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-dot"></div>
+        <h2>Ingreso de Señal</h2>
+      </div>
+      <div class="panel-body">
+
+        <div class="field">
+          <label>Voltaje (V) — 0 a 5 V</label>
+          <input type="number" id="voltaje" min="0" max="5" step="0.01" placeholder="Ej: 3.25" />
+          <div>
+            <div class="volt-bar-bg">
+              <div class="volt-bar-fill" id="voltBar"></div>
+            </div>
+            <div class="volt-labels"><span>0V</span><span>2V</span><span>4V</span><span>5V</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Estado interpretado</label>
+          <div class="state-preview">
+            <div class="state-dot" id="stateDot"></div>
+            <span class="state-label" id="stateLabel">— ingresa un voltaje</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Frecuencia (Hz)</label>
+          <input type="number" id="frecuencia" min="0" step="0.1" placeholder="Ej: 60" />
+        </div>
+
+        <div class="field">
+          <label>Tipo de señal</label>
+          <select id="tipoSenal">
+            <option value="">— seleccionar —</option>
+            <option value="Senoidal">Senoidal</option>
+            <option value="Cuadrada">Cuadrada</option>
+            <option value="Triangular">Triangular</option>
+            <option value="Diente de sierra">Diente de sierra</option>
+            <option value="Pulso">Pulso</option>
+            <option value="DC">DC (Continua)</option>
+          </select>
+        </div>
+
+        <!-- LIVE OSCILLOSCOPE -->
+        <div class="oscillo-wrap">
+          <div class="oscillo-label">
+            Osciloscopio — vista en vivo
+            <span id="oscType">SIN SEÑAL</span>
+          </div>
+          <canvas id="oscillo" width="280" height="100"></canvas>
+        </div>
+
+        <button class="btn-register" onclick="registrar()">▶ Registrar muestra</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: STATS + CHART + TABLE -->
+    <div class="right-col">
+
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="sc-label">Muestras totales</div>
+          <div class="sc-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Estado BAJO</div>
+          <div class="sc-value c-low" id="statLow">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Estado MEDIO</div>
+          <div class="sc-value c-mid" id="statMid">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="sc-label">Estado ALTO</div>
+          <div class="sc-value c-high" id="statHigh">0</div>
+        </div>
+      </div>
+
+      <!-- WEATHER STRIP -->
+      <div class="weather-strip">
+        <div class="weather-card">
+          <div class="weather-icon" id="weatherIcon">🌡️</div>
+          <div class="weather-info">
+            <div class="wc-label">Temperatura</div>
+            <div class="wc-value" id="weatherTemp">--°C</div>
+            <div class="wc-sub" id="weatherSensacion">Sensación --°C</div>
+          </div>
+        </div>
+        <div class="weather-card">
+          <div class="weather-icon">💧</div>
+          <div class="weather-info">
+            <div class="wc-label">Humedad</div>
+            <div class="wc-value" id="weatherHumedad">--%</div>
+            <div class="wc-sub" id="weatherDesc">--</div>
+          </div>
+        </div>
+        <div class="weather-card">
+          <div class="weather-icon">💨</div>
+          <div class="weather-info">
+            <div class="wc-label">Viento</div>
+            <div class="wc-value" id="weatherViento">-- km/h</div>
+            <div class="wc-sub" id="weatherCiudad">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART + TABLE COMBINED -->
+      <div class="panel" style="flex:1">
+        <div class="panel-header">
+          <div class="panel-dot" style="background:var(--accent)"></div>
+          <h2>Historial de voltaje + Registro</h2>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-top">
+            <span>Voltaje por muestra registrada</span>
+            <span style="color:var(--muted)">últimas 30 muestras</span>
+          </div>
+          <canvas id="chartVolt" width="700" height="110"></canvas>
+        </div>
+        <div class="chart-wrap" style="border-top:1px solid var(--border)">
+          <div class="chart-top">
+            <span>Temperatura ambiente (°C)</span>
+            <span style="color:var(--accent2)">OpenWeatherMap — Puerto Montt</span>
+          </div>
+          <canvas id="chartTemp" width="700" height="80"></canvas>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Hora</th>
+                <th>Voltaje (V)</th>
+                <th>Frecuencia (Hz)</th>
+                <th>Tipo de señal</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaBody">
+              <tr>
+                <td colspan="6" class="empty-msg">Sin datos aún — registra la primera muestra</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="export-bar">
+          <span class="row-count" id="rowCount">0 registros</span>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-clear" onclick="limpiarTabla()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" style="width:12px;height:12px">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14H6L5 6" />
+                <path d="M10 11v6M14 11v6" />
+              </svg>
+              Limpiar
+            </button>
+            <button class="btn-export" onclick="exportarXLSX()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" style="width:13px;height:13px">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Exportar Excel
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const datos = [];
+    let phase = 0;
+    let currentVolt = 2.5;
+    let currentFreq = 50;
+    let currentTipo = 'Senoidal';
+
+    //nuevo: cargar datos desde Excel al iniciar
+    window.onload = async () => {
+      resizeChart();
+      await cargarDatosExcel();
+      renderChart();
+    };
+
+    // ── STATE ───────────────────────────────────────────────────
+    function interpretarEstado(v) {
+      if (v >= 0 && v < 2) return { label: 'BAJO', cls: 'low', color: '#00e5a0' };
+      if (v >= 2 && v < 4) return { label: 'MEDIO', cls: 'mid', color: '#f0a500' };
+      if (v >= 4 && v <= 5) return { label: 'ALTO', cls: 'high', color: '#ff4d4d' };
+      return null;
+    }
+    function getWaveColor(v) {
+      if (v < 2) return '#00e5a0';
+      if (v < 4) return '#f0a500';
+      return '#ff4d4d';
+    }
+
+    // ── FORM LISTENERS ──────────────────────────────────────────
+    document.getElementById('voltaje').addEventListener('input', function () {
+      const v = parseFloat(this.value);
+      const bar = document.getElementById('voltBar');
+      const dot = document.getElementById('stateDot');
+      const lbl = document.getElementById('stateLabel');
+      if (isNaN(v) || v < 0 || v > 5) {
+        bar.style.width = '0%'; bar.style.background = 'var(--muted)';
+        dot.style.background = 'var(--muted)'; lbl.style.color = 'var(--muted)';
+        lbl.textContent = '— valor fuera de rango';
+        currentVolt = 2.5; return;
+      }
+      bar.style.width = (v / 5 * 100) + '%';
+      const estado = interpretarEstado(v);
+      if (estado) {
+        bar.style.background = estado.color; dot.style.background = estado.color;
+        lbl.style.color = estado.color;
+        lbl.textContent = estado.label + ' (' + v.toFixed(2) + ' V)';
+      }
+      currentVolt = v;
+    });
+
+    document.getElementById('frecuencia').addEventListener('input', function () {
+      const f = parseFloat(this.value);
+      if (!isNaN(f) && f > 0) currentFreq = f;
+    });
+
+    document.getElementById('tipoSenal').addEventListener('change', function () {
+      currentTipo = this.value || 'Senoidal';
+      document.getElementById('oscType').textContent = currentTipo.toUpperCase();
+    });
+
+    // ── OSCILLOSCOPE ────────────────────────────────────────────
+    const oscCanvas = document.getElementById('oscillo');
+    const oscCtx = oscCanvas.getContext('2d');
+
+    function waveY(tipo, t, amp, mid) {
+      let y;
+      switch (tipo) {
+        case 'Senoidal': y = Math.sin(t); break;
+        case 'Cuadrada': y = Math.sign(Math.sin(t)); break;
+        case 'Triangular': y = (2 / Math.PI) * Math.asin(Math.sin(t)); break;
+        case 'Diente de sierra': y = ((t % (2 * Math.PI)) / Math.PI) - 1; break;
+        case 'Pulso': y = (t % (2 * Math.PI)) < Math.PI * 0.3 ? 1 : -1; break;
+        case 'DC': y = 0.9; break;
+        default: y = Math.sin(t);
+      }
+      return mid - y * amp;
+    }
+
+    function resizeOscillo() {
+      oscCanvas.width = oscCanvas.parentElement.clientWidth - 20;
+      oscCanvas.height = 100;
+    }
+    resizeOscillo();
+
+    function renderOscillo() {
+      const w = oscCanvas.width, h = oscCanvas.height;
+      oscCtx.clearRect(0, 0, w, h);
+
+      // grid
+      oscCtx.strokeStyle = 'rgba(255,255,255,0.04)';
+      oscCtx.lineWidth = 1;
+      for (let i = 0; i <= 8; i++) {
+        const x = (i / 8) * w;
+        oscCtx.beginPath(); oscCtx.moveTo(x, 0); oscCtx.lineTo(x, h); oscCtx.stroke();
+      }
+      for (let i = 0; i <= 4; i++) {
+        const y = (i / 4) * h;
+        oscCtx.beginPath(); oscCtx.moveTo(0, y); oscCtx.lineTo(w, y); oscCtx.stroke();
+      }
+
+      // Nuevo
+      const ultimo = datos[datos.length - 1];
+      if (ultimo) {
+        currentVolt = ultimo.voltaje;
+        currentFreq = ultimo.frecuencia;
+      }
+      const amp = (currentVolt / 5) * (h / 2) * 0.85;
+      const mid = h / 2;
+      const cycles = Math.max(1.5, Math.min(currentFreq / 20, 4));
+      const color = getWaveColor(currentVolt);
+
+      const pts = [];
+      for (let x = 0; x <= w; x++) {
+        const t = (x / w) * cycles * Math.PI * 2 + phase;
+        pts.push({ x, y: waveY(currentTipo, t, amp, mid) });
+      }
+
+      // glow
+      oscCtx.save();
+      oscCtx.shadowColor = color;
+      oscCtx.shadowBlur = 8;
+      oscCtx.strokeStyle = color + '44';
+      oscCtx.lineWidth = 5;
+      oscCtx.beginPath();
+      pts.forEach((p, i) => i === 0 ? oscCtx.moveTo(p.x, p.y) : oscCtx.lineTo(p.x, p.y));
+      oscCtx.stroke();
+      oscCtx.restore();
+
+      // main line
+      oscCtx.strokeStyle = color;
+      oscCtx.lineWidth = 2;
+      oscCtx.beginPath();
+      pts.forEach((p, i) => i === 0 ? oscCtx.moveTo(p.x, p.y) : oscCtx.lineTo(p.x, p.y));
+      oscCtx.stroke();
+
+      // volt readout
+      oscCtx.fillStyle = 'rgba(125,133,144,0.9)';
+      oscCtx.font = '10px Share Tech Mono, monospace';
+      oscCtx.fillText(currentVolt.toFixed(2) + ' V  |  ' + currentFreq.toFixed(1) + ' Hz', 6, 14);
+
+      phase += 0.045;
+      requestAnimationFrame(renderOscillo);
+    }
+    renderOscillo();
+
+    // ── HISTORY CHART ───────────────────────────────────────────
+    const chartCanvas = document.getElementById('chartVolt');
+    const chartCtx = chartCanvas.getContext('2d');
+
+    // Nuevo
+    function resizeChart() {
+      chartCanvas.width = chartCanvas.parentElement.clientWidth - 32;
+      chartCanvas.height = 200;
+    }
+
+    function renderChart() {
+      const w = chartCanvas.width, h = chartCanvas.height;
+      chartCtx.clearRect(0, 0, w, h);
+
+      //nuevo
+      console.log("datos:", datos);
+
+      // background grid
+      chartCtx.strokeStyle = 'rgba(255,255,255,0.04)';
+      chartCtx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = (i / 5) * h;
+        chartCtx.beginPath(); chartCtx.moveTo(32, y); chartCtx.lineTo(w, y); chartCtx.stroke();
+      }
+
+      // Y axis labels
+      chartCtx.fillStyle = '#7d8590';
+      chartCtx.font = '9px Share Tech Mono, monospace';
+      ['5V', '4V', '3V', '2V', '1V', '0V'].forEach((lbl, i) => {
+        chartCtx.fillText(lbl, 2, (i / 5) * h + 4);
+      });
+
+      // threshold lines
+      function drawThresh(vVal, color) {
+        const y = h - (vVal / 5) * h;
+        chartCtx.save();
+        chartCtx.strokeStyle = color;
+        chartCtx.setLineDash([4, 5]);
+        chartCtx.lineWidth = 1;
+        chartCtx.globalAlpha = 0.3;
+        chartCtx.beginPath(); chartCtx.moveTo(32, y); chartCtx.lineTo(w, y); chartCtx.stroke();
+        chartCtx.restore();
+      }
+      drawThresh(2, '#00e5a0');
+      drawThresh(4, '#f0a500');
+
+      if (datos.length === 0) {
+        chartCtx.fillStyle = '#7d8590';
+        chartCtx.font = '11px Share Tech Mono, monospace';
+        chartCtx.fillText('Sin datos — registra muestras para ver el gráfico', w / 2 - 190, h / 2 + 4);
+        return;
+      }
+
+      const slice = datos.slice(-30);
+      const xStart = 36;
+      const xEnd = w - 10;
+      const xRange = xEnd - xStart;
+      const step = xRange / Math.max(slice.length - 1, 1);
+
+      // area fill
+      const grad = chartCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(0,170,255,0.22)');
+      grad.addColorStop(1, 'rgba(0,170,255,0.01)');
+      chartCtx.fillStyle = grad;
+      chartCtx.beginPath();
+      slice.forEach((d, i) => {
+        const x = xStart + i * step;
+        const y = h - (d.voltaje / 5) * h;
+        i === 0 ? chartCtx.moveTo(x, y) : chartCtx.lineTo(x, y);
+      });
+      chartCtx.lineTo(xStart + (slice.length - 1) * step, h);
+      chartCtx.lineTo(xStart, h);
+      chartCtx.closePath();
+      chartCtx.fill();
+
+      // line
+      chartCtx.strokeStyle = '#00aaff';
+      chartCtx.lineWidth = 2;
+      chartCtx.lineJoin = 'round';
+      chartCtx.beginPath();
+      slice.forEach((d, i) => {
+        const x = xStart + i * step;
+        const y = h - (d.voltaje / 5) * h;
+        i === 0 ? chartCtx.moveTo(x, y) : chartCtx.lineTo(x, y);
+      });
+      chartCtx.stroke();
+
+      // colored dots per state
+      slice.forEach((d, i) => {
+        const x = xStart + i * step;
+        const y = h - (d.voltaje / 5) * h;
+        chartCtx.fillStyle = getWaveColor(d.voltaje);
+        chartCtx.beginPath();
+        chartCtx.arc(x, y, 3.5, 0, Math.PI * 2);
+        chartCtx.fill();
+
+        // sample number below
+        if (slice.length <= 15) {
+          chartCtx.fillStyle = '#7d8590';
+          chartCtx.font = '8px Share Tech Mono, monospace';
+          chartCtx.fillText(d.n, x - 3, h - 2);
+        }
+      });
+    }
+
+    // ── REGISTER ────────────────────────────────────────────────
+    function registrar() {
+      const vInput = document.getElementById('voltaje').value.trim();
+      const fInput = document.getElementById('frecuencia').value.trim();
+      const tipo = document.getElementById('tipoSenal').value;
+
+      if (!vInput || !fInput || !tipo) {
+        alert('Por favor completa todos los campos antes de registrar.'); return;
+      }
+      const v = parseFloat(vInput);
+      const f = parseFloat(fInput);
+      if (isNaN(v) || v < 0 || v > 5) { alert('El voltaje debe estar entre 0 y 5 V.'); return; }
+      if (isNaN(f) || f < 0) { alert('Ingresa una frecuencia válida (≥ 0 Hz).'); return; }
+
+      const estado = interpretarEstado(v);
+      const now = new Date();
+      const hora = now.toLocaleTimeString('es-CL', { hour12: false }) +
+        '.' + String(now.getMilliseconds()).padStart(3, '0');
+
+      const fila = { n: datos.length + 1, hora, voltaje: v, frecuencia: f, tipo, estado };
+      datos.push(fila);
+
+      agregarFila(fila);
+      actualizarStats();
+      renderChart();
+
+      // reset
+      document.getElementById('voltaje').value = '';
+      document.getElementById('frecuencia').value = '';
+      document.getElementById('voltBar').style.width = '0%';
+      document.getElementById('voltBar').style.background = 'var(--muted)';
+      document.getElementById('stateDot').style.background = 'var(--muted)';
+      document.getElementById('stateLabel').style.color = 'var(--muted)';
+      document.getElementById('stateLabel').textContent = '— ingresa un voltaje';
+      currentVolt = 2.5;
+    }
+
+    function agregarFila(fila) {
+      const tbody = document.getElementById('tablaBody');
+      const empty = tbody.querySelector('.empty-msg');
+      if (empty) empty.closest('tr').remove();
+      const tr = document.createElement('tr');
+      tr.className = 'new-row';
+      tr.innerHTML = `
+      <td style="color:var(--muted)">${fila.n}</td>
+      <td class="td-time">${fila.hora}</td>
+      <td><strong>${fila.voltaje.toFixed(2)}</strong></td>
+      <td>${fila.frecuencia.toFixed(1)}</td>
+      <td>${fila.tipo}</td>
+      <td><span class="badge badge-${fila.estado.cls}">${fila.estado.label}</span></td>
+    `;
+      tbody.insertBefore(tr, tbody.firstChild);
+      document.getElementById('rowCount').textContent =
+        datos.length + ' registro' + (datos.length !== 1 ? 's' : '');
+    }
+
+    function actualizarStats() {
+      document.getElementById('statTotal').textContent = datos.length;
+      document.getElementById('statLow').textContent = datos.filter(d => d.estado.cls === 'low').length;
+      document.getElementById('statMid').textContent = datos.filter(d => d.estado.cls === 'mid').length;
+      document.getElementById('statHigh').textContent = datos.filter(d => d.estado.cls === 'high').length;
+    }
+
+    async function exportarXLSX() {
+      if (datos.length === 0) { alert('No hay datos para exportar.'); return; }
+
+      // Try the local Python server first (best quality)
+      try {
+        const res = await fetch('http://localhost:8080/export', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ datos }),
+          signal: AbortSignal.timeout(3000)
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'CAIDTEAM_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.xlsx';
+          a.click();
+          URL.revokeObjectURL(url);
+          return;
+        }
+      } catch (e) { /* server not running, use SheetJS fallback */ }
+
+      // Fallback: SheetJS (sin estilos avanzados)
+      const rows = [['N°', 'Hora', 'Voltaje (V)', 'Frecuencia (Hz)', 'Tipo de señal', 'Estado']];
+      datos.forEach(d => rows.push([d.n, d.hora, +d.voltaje.toFixed(2), +d.frecuencia.toFixed(1), d.tipo, d.estado.label]));
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{ wch: 5 }, { wch: 17 }, { wch: 13 }, { wch: 16 }, { wch: 18 }, { wch: 12 }];
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Datos');
+      XLSX.writeFile(wb, 'CAIDTEAM_' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.xlsx');
+    }
+
+    function limpiarTabla() {
+      if (datos.length === 0) return;
+      if (!confirm('¿Eliminar todos los registros?')) return;
+      datos.length = 0;
+      document.getElementById('tablaBody').innerHTML =
+        '<tr><td colspan="6" class="empty-msg">Sin datos aún — registra la primera muestra</td></tr>';
+      document.getElementById('rowCount').textContent = '0 registros';
+      actualizarStats();
+      renderChart();
+    }
+
+    window.addEventListener('resize', () => { resizeOscillo(); resizeChart(); });
+    setTimeout(resizeChart, 120);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') registrar();
+    });
+
+    function mapTipo(tipo) {
+      tipo = tipo.toUpperCase();
+
+      if (tipo.includes("SINE")) return "Senoidal";
+      if (tipo.includes("SQUARE") || tipo.includes("PULSE")) return "Cuadrada";
+      if (tipo.includes("TRI") || tipo.includes("RAMP")) return "Triangular";
+      if (tipo.includes("STAIR")) return "Diente de sierra";
+      if (tipo.includes("EXP")) return "Pulso";
+
+      return "Senoidal";
+    }
+
+    //Nuevo 
+    async function cargarDatosExcel() {
+      try {
+        const res = await fetch('http://localhost:8080/data');
+        const json = await res.json();
+        datos.length = 0; datos.length = 0;
+        json.forEach((d, i) => {
+          const v = parseFloat(d.voltaje);
+          const f = parseFloat(d.frecuencia);
+          const tipo = mapTipo(d.tipo);
+          const estado = interpretarEstado(v);
+          datos.push({ n: i + 1, hora: d.hora || '--:--:--', voltaje: v, frecuencia: f, tipo: tipo, estado: estado });
+        });
+        document.getElementById('tablaBody').innerHTML = '';
+        datos.slice().reverse().forEach(f => agregarFila(f));
+        console.log("DATOS CARGADOS:", datos.length);
+        actualizarStats(); 
+        renderChart();
+      } 
+      catch (e) { 
+        console.error("Error cargando Excel:", e); 
+      }
+    }
+
+    //Nuevo
+    let ultimaHora = null;
+
+    async function cargarDatosPython() {
+      try {
+        const res = await fetch("http://localhost:8080/data");
+        const data = await res.json();
+
+        if (!data || data.length === 0) return;
+
+        console.log("DATOS:", datos.length);
+        console.log("tamaño: ", chartCanvas.width, chartCanvas.height);
+
+        const ultimo = data[data.length - 1];
+
+        if (ultimo.hora === ultimaHora) return;
+        ultimaHora = ultimo.hora;
+
+        const v = parseFloat(ultimo.voltaje);
+        const f = parseFloat(ultimo.frecuencia);
+
+        if (isNaN(v) || isNaN(f)) return;
+
+        const tipo = mapTipo(ultimo.tipo);
+        const estado = interpretarEstado(v);
+
+        const fila = {
+          n: datos.length + 1,
+          hora: ultimo.hora,
+          voltaje: v,
+          frecuencia: f,
+          tipo: tipo,
+          estado: estado
+        };
+
+        datos.push(fila);
+
+        agregarFila(fila);
+        actualizarStats();
+        renderChart();
+
+      } catch (e) {
+        console.log("Esperando datos...");
+      }
+    }
+
+    //nuevo: actualizar cada 3 segundos
+    cargarDatosPython();
+    setInterval(cargarDatosPython, 3000);
+
+    //nuevo: ajustar gráfico después de cargar datos
+    setTimeout(() => {
+      resizeChart();
+    }, 500);
+
+    // ── WEATHER API ─────────────────────────────────────────────
+    const weatherTemps = [];
+
+    const iconoClima = {
+      '01d':'☀️','01n':'🌙','02d':'⛅','02n':'⛅',
+      '03d':'☁️','03n':'☁️','04d':'☁️','04n':'☁️',
+      '09d':'🌧️','09n':'🌧️','10d':'🌦️','10n':'🌦️',
+      '11d':'⛈️','11n':'⛈️','13d':'❄️','13n':'❄️',
+      '50d':'🌫️','50n':'🌫️'
+    };
+
+    async function actualizarClima() {
+      try {
+        const res = await fetch('http://localhost:8080/weather', {
+          signal: AbortSignal.timeout(3000), cache: 'no-store'
+        });
+        if (!res.ok) return;
+        const w = await res.json();
+        if (!w || !w.temperatura) return;
+
+        document.getElementById('weatherTemp').textContent     = w.temperatura + '°C';
+        document.getElementById('weatherSensacion').textContent = 'Sensación ' + w.sensacion + '°C';
+        document.getElementById('weatherHumedad').textContent  = w.humedad + '%';
+        document.getElementById('weatherDesc').textContent     = w.descripcion;
+        document.getElementById('weatherViento').textContent   = w.viento_kmh + ' km/h';
+        document.getElementById('weatherCiudad').textContent   = w.ciudad + ' — ' + w.hora;
+        document.getElementById('weatherIcon').textContent     = iconoClima[w.icono] || '🌡️';
+
+        weatherTemps.push({ hora: w.hora, temp: w.temperatura });
+        if (weatherTemps.length > 30) weatherTemps.shift();
+        renderTempChart();
+      } catch(e) {
+        // servidor no disponible
+      }
+    }
+
+    // ── TEMP CHART ───────────────────────────────────────────────
+    const chartTempCanvas = document.getElementById('chartTemp');
+    const chartTempCtx    = chartTempCanvas.getContext('2d');
+
+    function renderTempChart() {
+      const w = chartTempCanvas.width;
+      const h = chartTempCanvas.height;
+      chartTempCtx.clearRect(0, 0, w, h);
+
+      // grid
+      chartTempCtx.strokeStyle = 'rgba(255,255,255,0.04)';
+      chartTempCtx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = (i / 4) * h;
+        chartTempCtx.beginPath(); chartTempCtx.moveTo(32, y); chartTempCtx.lineTo(w, y); chartTempCtx.stroke();
+      }
+
+      if (weatherTemps.length < 2) {
+        chartTempCtx.fillStyle = '#7d8590';
+        chartTempCtx.font = '11px Share Tech Mono, monospace';
+        chartTempCtx.fillText('Esperando datos de clima...', w/2 - 130, h/2 + 4);
+        return;
+      }
+
+      const temps = weatherTemps.map(d => d.temp);
+      const minT  = Math.min(...temps) - 1;
+      const maxT  = Math.max(...temps) + 1;
+      const xStart = 36, xEnd = w - 10;
+      const step   = (xEnd - xStart) / Math.max(weatherTemps.length - 1, 1);
+
+      // Y labels
+      chartTempCtx.fillStyle = '#7d8590';
+      chartTempCtx.font = '9px Share Tech Mono, monospace';
+      chartTempCtx.fillText(maxT.toFixed(0)+'°', 2, 10);
+      chartTempCtx.fillText(minT.toFixed(0)+'°', 2, h - 3);
+
+      // area fill
+      const grad = chartTempCtx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0,   'rgba(0,170,255,0.22)');
+      grad.addColorStop(1,   'rgba(0,170,255,0.01)');
+      chartTempCtx.fillStyle = grad;
+      chartTempCtx.beginPath();
+      weatherTemps.forEach((d, i) => {
+        const x = xStart + i * step;
+        const y = h - ((d.temp - minT) / (maxT - minT)) * h;
+        i === 0 ? chartTempCtx.moveTo(x, y) : chartTempCtx.lineTo(x, y);
+      });
+      chartTempCtx.lineTo(xStart + (weatherTemps.length-1)*step, h);
+      chartTempCtx.lineTo(xStart, h);
+      chartTempCtx.closePath();
+      chartTempCtx.fill();
+
+      // line
+      chartTempCtx.strokeStyle = '#00aaff';
+      chartTempCtx.lineWidth   = 2;
+      chartTempCtx.lineJoin    = 'round';
+      chartTempCtx.beginPath();
+      weatherTemps.forEach((d, i) => {
+        const x = xStart + i * step;
+        const y = h - ((d.temp - minT) / (maxT - minT)) * h;
+        i === 0 ? chartTempCtx.moveTo(x, y) : chartTempCtx.lineTo(x, y);
+      });
+      chartTempCtx.stroke();
+
+      // dots
+      weatherTemps.forEach((d, i) => {
+        const x = xStart + i * step;
+        const y = h - ((d.temp - minT) / (maxT - minT)) * h;
+        chartTempCtx.fillStyle = '#00aaff';
+        chartTempCtx.beginPath();
+        chartTempCtx.arc(x, y, 3, 0, Math.PI * 2);
+        chartTempCtx.fill();
+      });
+    }
+
+    function resizeTempChart() {
+      chartTempCanvas.width = chartTempCanvas.parentElement.clientWidth - 32;
+      renderTempChart();
+    }
+
+    window.addEventListener('resize', resizeTempChart);
+    setTimeout(resizeTempChart, 150);
+
+    // Consultar clima al cargar y luego cada 60 segundos
+    actualizarClima();
+    setInterval(actualizarClima, 60000);
+
+  </script>
+</body>
+
+</html>
